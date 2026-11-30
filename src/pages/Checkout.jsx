@@ -98,15 +98,15 @@ function Checkout() {
   // Empty cart
   if (cartItems.length === 0) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-gray-100 px-4 text-center">
+      <div className="flex min-h-screen flex-col items-center justify-center bg-[#0B0F0D] px-4 text-center">
 
         <ShoppingBag size={65} className="mb-5 text-gray-300" />
 
-        <h1 className="text-2xl font-bold text-gray-900">
+        <h1 className="text-2xl font-bold text-white">
           Your Cart is Empty
         </h1>
 
-        <p className="mt-2 text-gray-500">
+        <p className="mt-2 text-white/70">
           Add some products before checkout.
         </p>
 
@@ -122,15 +122,15 @@ function Checkout() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-100 px-4 py-10 sm:px-8 lg:px-12">
+    <div className="min-h-screen bg-[#0B0F0D] px-4 py-10 sm:px-8 lg:px-12">
 
       {/* PAGE HEADING */}
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900">
+        <h1 className="text-3xl font-bold text-white">
           Checkout
         </h1>
 
-        <p className="mt-2 text-gray-500">
+        <p className="mt-2 text-white/70">
           Enter your delivery details to complete your order.
         </p>
       </div>

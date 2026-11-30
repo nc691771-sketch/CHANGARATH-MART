@@ -59,16 +59,16 @@ function Cart() {
   };
 
   return (
-    <div className="min-h-screen w-full bg-gray-100 px-4 py-10 sm:px-8 lg:px-12">
+    <div className="min-h-screen w-full bg-[#0B0F0D] px-4 py-10 sm:px-8 lg:px-12">
 
       {/* PAGE HEADING */}
       <div className="mb-8">
-        <h1 className="flex items-center gap-3 text-3xl font-bold text-gray-900">
+        <h1 className="flex items-center gap-3 text-3xl font-bold text-white">
           <ShoppingCart size={32} />
           My Shopping Cart
         </h1>
 
-        <p className="mt-2 text-gray-500">
+        <p className="mt-2 text-white/70">
           Review your selected products before checkout.
         </p>
       </div>

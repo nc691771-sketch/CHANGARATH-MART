@@ -1,14 +1,39 @@
 import { createSlice } from "@reduxjs/toolkit";
+import { loginUser, logoutUser } from "./authSlice";
+
+const getCartStorageKey = (user) => {
+  const identity = user?.id ?? user?.email;
+  return identity == null ? null : `cart:${String(identity).trim().toLowerCase()}`;
+};
+
+const readCart = (user) => {
+  const key = getCartStorageKey(user);
+  if (!key) return [];
+
+  try {
+    const savedItems = JSON.parse(localStorage.getItem(key) || "[]");
+    return Array.isArray(savedItems) ? savedItems : [];
+  } catch {
+    return [];
+  }
+};
+
+const savedUser = (() => {
+  try {
+    return JSON.parse(localStorage.getItem("user") || "null");
+  } catch {
+    return null;
+  }
+})();
 
 const cartSlice = createSlice({
   name: "cart",
 
   initialState: {
-    items: [],
+    items: readCart(savedUser),
   },
 
   reducers: {
-
     // Add product to cart
     addToCart: (state, action) => {
       const product = action.payload;
@@ -65,6 +90,13 @@ const cartSlice = createSlice({
       state.items = [];
     },
 
+  },
+  extraReducers: (builder) => {
+    builder.addCase(loginUser, (state, action) => {
+      state.items = readCart(action.payload);
+    }).addCase(logoutUser, (state) => {
+      state.items = [];
+    });
   },
 });
 

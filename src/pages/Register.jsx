@@ -7,15 +7,34 @@ function Register() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const navigate = useNavigate();
 
   const handleRegister = async (e) => {
     e.preventDefault();
 
+    if (isSubmitting) return;
+
     try {
+      setIsSubmitting(true);
+
+      const normalizedEmail = email.trim().toLowerCase();
+      const existingUsers = await axios.get(
+        `http://localhost:3000/users?email=${encodeURIComponent(normalizedEmail)}`
+      );
+
+      const emailExists = existingUsers.data.some(
+        (user) => user.email?.trim().toLowerCase() === normalizedEmail
+      );
+
+      if (emailExists) {
+        alert("An account with this email already exists. Please login instead.");
+        return;
+      }
+
       await axios.post("http://localhost:3000/users", {
-        name,
-        email: email.trim().toLowerCase(),
+        name: name.trim(),
+        email: normalizedEmail,
         password,
       });
 
@@ -27,11 +46,13 @@ function Register() {
     } catch (error) {
       console.log("Registration failed:", error);
       alert("Cannot register. Make sure the server is running on port 3000.");
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
   return (
-    <div className="min-h-screen bg-[#090909] flex items-center justify-center px-4">
+    <div className="min-h-screen bg-[#0B0F0D] flex items-center justify-center px-4">
       <div className="w-full max-w-md bg-[#151515] p-8 rounded-2xl border border-white/10">
         <div className="text-center mb-8">
           <h1 className="text-3xl font-extrabold text-white">
@@ -88,10 +109,11 @@ function Register() {
 
           <button
             type="submit"
-            className="w-full flex items-center justify-center gap-2 bg-yellow-400 text-black font-bold py-3 rounded-lg hover:bg-yellow-500 transition"
+            disabled={isSubmitting}
+            className="w-full flex items-center justify-center gap-2 bg-yellow-400 text-black font-bold py-3 rounded-lg hover:bg-yellow-500 transition disabled:cursor-not-allowed disabled:opacity-60"
           >
             <UserPlus size={20} />
-            Create Account
+            {isSubmitting ? "Creating Account..." : "Create Account"}
           </button>
         </form>
 

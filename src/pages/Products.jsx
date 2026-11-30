@@ -1,16 +1,16 @@
-
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
 
 import {
   ShoppingCart,
   Search,
   RefreshCw,
+  Zap,
 } from "lucide-react";
 
-import { addToCart } from "../redux/slices/cartSlice";
+import { addToCart, clearCart } from "../redux/slices/cartSlice";
 
 import {
   setProducts,
@@ -20,6 +20,7 @@ import {
 
 function Products() {
   const dispatch = useDispatch();
+  const navigate = useNavigate();
 
   // Get products from Redux
   const { items, loading, error } = useSelector(
@@ -142,8 +143,8 @@ function Products() {
   // Loading screen
   if (loading) {
     return (
-      <div className="flex min-h-[60vh] items-center justify-center">
-        <p className="text-lg font-semibold text-gray-600">
+      <div className="flex min-h-[60vh] items-center justify-center bg-[#0B0F0D]">
+        <p className="text-lg font-semibold text-white/80">
           Loading products...
         </p>
       </div>
@@ -153,7 +154,7 @@ function Products() {
   // Error screen
   if (error) {
     return (
-      <div className="flex min-h-[60vh] flex-col items-center justify-center gap-5">
+      <div className="flex min-h-[60vh] flex-col items-center justify-center gap-5 bg-[#0B0F0D]">
         <p className="text-lg font-semibold text-red-600">
           {error}
         </p>
@@ -170,15 +171,15 @@ function Products() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 px-4 py-10 sm:px-8 lg:px-12">
+    <div className="min-h-screen bg-[#0B0F0D] px-4 py-10 text-white sm:px-8 lg:px-12">
 
       {/* PAGE HEADER */}
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900">
+        <h1 className="text-3xl font-bold text-white">
           Our Products
         </h1>
 
-        <p className="mt-2 text-gray-500">
+        <p className="mt-2 text-white/70">
           Discover fresh and quality products at CHANGARATH MART.
         </p>
       </div>
@@ -200,7 +201,7 @@ function Products() {
             onChange={(e) =>
               handleSearchChange(e.target.value)
             }
-            className="w-full rounded-xl border border-gray-300 bg-white py-3 pl-12 pr-4 outline-none transition focus:border-green-600"
+            className="w-full rounded-xl border border-gray-300 bg-blue py-3 pl-12 pr-4 outline-none transition focus:border-cyan-600"
           />
         </div>
 
@@ -210,7 +211,7 @@ function Products() {
           onChange={(e) =>
             handleCategoryChange(e.target.value)
           }
-          className="rounded-xl border border-gray-300 bg-white px-4 py-3 outline-none focus:border-green-600"
+          className="rounded-xl border border-gray-300 bg-blue px-4 py-3 outline-none focus:border-cyan-600"
         >
           {categories.map((category) => (
             <option key={category} value={category}>
@@ -223,7 +224,7 @@ function Products() {
         <select
           value={sortOrder}
           onChange={(e) => handleSortChange(e.target.value)}
-          className="rounded-xl border border-gray-300 bg-white px-4 py-3 outline-none focus:border-green-600"
+          className="rounded-xl border border-gray-300 bg-black px-4 py-3 outline-none focus:border-cyan-600"
         >
           <option value="default">Default Sorting</option>
           <option value="low-high">
@@ -238,7 +239,7 @@ function Products() {
 
       {/* PRODUCT COUNT */}
       <div className="mb-6 flex items-center justify-between">
-        <p className="text-sm text-gray-600">
+        <p className="text-sm text-white/70">
           Showing {filteredProducts.length} products
         </p>
 
@@ -249,7 +250,7 @@ function Products() {
             setSortOrder("default");
             setCurrentPage(2);
           }}
-          className="text-sm font-semibold text-green-700 hover:text-green-900"
+          className="text-sm font-semibold text-blue-700 hover:text-blue-900"
         >
           Clear Filters
         </button>
@@ -306,7 +307,7 @@ function Products() {
                   </p>
 
                   <Link to={`/products/${product.id}`}>
-                    <h2 className="text-lg font-bold text-gray-900 transition hover:text-green-700">
+                    <h2 className="text-lg font-bold text-gray-900 transition hover:text-blue-700">
                       {product.name}
                     </h2>
                   </Link>
@@ -324,20 +325,30 @@ function Products() {
                     </p>
                   </div>
 
-                  {/* ADD TO CART */}
-                  <button
-                    onClick={() =>
-                      dispatch(addToCart(product))
-                    }
-                    disabled={Number(product.stock) <= 0}
-                    className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-blue-700 py-3 font-semibold text-white transition hover:bg-blue-800 disabled:cursor-not-allowed disabled:bg-gray-400"
-                  >
-                    <ShoppingCart size={19} />
+                  {/* PRODUCT ACTIONS */}
+                  <div className="mt-5 grid grid-cols-2 gap-3">
+                    <button
+                      onClick={() => dispatch(addToCart(product))}
+                      disabled={Number(product.stock) <= 0}
+                      className="flex items-center justify-center gap-2 rounded-xl bg-yellow-400 py-3 font-semibold text-black transition hover:bg-yellow-300 disabled:cursor-not-allowed disabled:bg-gray-400"
+                    >
+                      <ShoppingCart size={19} />
+                      <span>Add to Cart</span>
+                    </button>
 
-                    {Number(product.stock) > 0
-                      ? "Add to Cart"
-                      : "Out of Stock"}
-                  </button>
+                    <button
+                      onClick={() => {
+                        dispatch(clearCart());
+                        dispatch(addToCart(product));
+                        navigate("/checkout");
+                      }}
+                      disabled={Number(product.stock) <= 0}
+                      className="flex items-center justify-center gap-2 rounded-xl bg-yellow-400 py-3 font-semibold text-black transition hover:bg-yellow-300 disabled:cursor-not-allowed disabled:bg-gray-400"
+                    >
+                      <Zap size={19} />
+                      Buy Now
+                    </button>
+                  </div>
 
                 </div>
               </div>
@@ -355,7 +366,7 @@ function Products() {
                   setCurrentPage((prev) => prev - 1)
                 }
                 disabled={currentPage === 1}
-                className="rounded-lg border border-gray-300 px-4 py-2 font-semibold text-gray-700 transition hover:bg-green-700 hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
+                className="rounded-lg border border-white/30 px-4 py-2 font-semibold text-white/80 transition hover:bg-green-700 hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
               >
                 Previous
               </button>
@@ -371,7 +382,7 @@ function Products() {
                   className={`h-10 w-10 rounded-lg font-semibold transition ${
                     currentPage === page
                       ? "bg-green-700 text-white"
-                      : "border border-gray-300 text-gray-700 hover:bg-green-100"
+                      : "border border-white/30 text-white/80 hover:bg-white/10"
                   }`}
                 >
                   {page}
@@ -384,7 +395,7 @@ function Products() {
                   setCurrentPage((prev) => prev + 1)
                 }
                 disabled={currentPage === totalPages}
-                className="rounded-lg border border-gray-300 px-4 py-2 font-semibold text-gray-700 transition hover:bg-green-700 hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
+                className="rounded-lg border border-white/30 px-4 py-2 font-semibold text-white/80 transition hover:bg-green-700 hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
               >
                 Next
               </button>

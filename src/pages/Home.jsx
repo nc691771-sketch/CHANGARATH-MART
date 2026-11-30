@@ -3,6 +3,7 @@ import shop1 from "../assets/images/shop1.jpg";
 import shop2 from "../assets/images/shop2.jpg";
 import shop3 from "../assets/images/shop3.jpg";
 import shop4 from "../assets/images/shop4.jpg";
+import Footer from "../components/footer/Footer";
 import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import {
@@ -14,7 +15,7 @@ import {
   ShoppingCart,
   Truck,
 } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { addToCart } from "../redux/slices/cartSlice";
 import { setProducts } from "../redux/slices/productSlice";
 import { getProducts } from "../services/productService";
@@ -30,10 +31,11 @@ const galleryImages = [shop1, shop2, shop3, shop4];
 
 function Home() {
   const dispatch = useDispatch();
+  const location = useLocation();
   const products = useSelector((state) => state.products.items);
-  const offerItems = products.filter((product) =>
-    ["fresh tomatoes", "fresh onions", "potatoes"].includes(product.name?.toLowerCase()),
-  );
+  const offerItems = ["31", "32", "33"]
+    .map((id) => products.find((product) => String(product.id) === id))
+    .filter(Boolean);
 
   useEffect(() => {
     if (products.length) return undefined;
@@ -50,11 +52,29 @@ function Home() {
     };
   }, [dispatch, products.length]);
 
+  useEffect(() => {
+    if (!location.hash) return;
+
+    const sectionId = location.hash.slice(1);
+    const frame = window.requestAnimationFrame(() => {
+      const section = document.getElementById(sectionId);
+      if (section) {
+        window.scrollTo({
+          top: Math.max(0, section.offsetTop - 88),
+          behavior: "smooth",
+        });
+      }
+    });
+
+    return () => window.cancelAnimationFrame(frame);
+  }, [location.hash]);
+
   return (
-    <main className="min-h-screen w-full overflow-hidden bg-[#090b09] text-white">
+    <>
+    <main className="min-h-screen w-full overflow-hidden bg-[#0B0F0D] text-white">
       <section
         id="home"
-        className="relative flex min-h-[min(820px,calc(100svh-76px))] w-full items-center overflow-hidden bg-[#101310] sm:min-h-[min(860px,calc(100svh-96px))]"
+        className="relative flex min-h-[100svh] w-full items-center overflow-hidden bg-[#101310] text-white"
       >
         <img
           src={shopImage}
@@ -64,9 +84,9 @@ function Home() {
         <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(5,8,6,0.96)_0%,rgba(5,8,6,0.82)_37%,rgba(5,8,6,0.28)_75%,rgba(5,8,6,0.12)_100%)]" />
         <div className="absolute inset-0 bg-gradient-to-t from-[#090b09]/75 via-transparent to-black/10" />
 
-        <div className="relative z-10 w-full px-0 py-24 sm:px-10 md:py-32 lg:px-6">
-          <div className="max-w-3xl border-l-2 border-yellow-400/90 pl-6 sm:pl-9 lg:pl-12">
-            <div className="mb-7 inline-flex items-center gap-3 rounded-full border border-white/20 bg-black/35 px-4 py-2 text-xs font-semibold uppercase tracking-[0.2em] text-white/80 backdrop-blur-sm sm:text-sm sm:tracking-[0.24em]">
+        <div className="relative z-10 w-full translate-y-8 px-0 py-24 sm:translate-y-10 sm:px-10 md:py-32 lg:px-6">
+          <div className="max-w-3xl border-l-2 border-cyan-400/90 pl-6 sm:pl-9 lg:pl-12">
+            <div className="mb-7 inline-flex items-center gap-3 rounded-full border border-white/30 bg-black/35 px-4 py-2 text-xs font-semibold uppercase tracking-[0.2em] text-white/80 backdrop-blur-sm sm:text-sm sm:tracking-[0.24em]">
               <span className="h-2 w-2 rounded-full bg-yellow-400 shadow-[0_0_14px_#facc15]" />
               Your neighbourhood store
             </div>
@@ -122,7 +142,7 @@ function Home() {
       </section>
 
       <section id="categories" className="scroll-mt-24 px-5 py-20 sm:px-8 sm:py-28 lg:px-12">
-        <div className="mx-auto flex min-h-[55vh] w-full max-w-[1320px] flex-col justify-center rounded-[2rem] border border-white/[0.08] bg-[radial-gradient(ellipse_at_top_right,rgba(250,204,21,0.12),transparent_48%),linear-gradient(145deg,#151915,#0d100d)] p-8 sm:p-12 lg:p-16">
+        <div className="mx-auto flex min-h-[55vh] w-full max-w-[1320px] flex-col justify-center rounded-[2rem] border border-white/[0.08] bg-[radial-gradient(ellipse_at_top_right,rgba(250,204,21,0.12),transparent_48%),linear-gradient(145deg,#151915,#0d100d)] p-8 text-white sm:p-12 lg:p-16">
           <p className="text-sm font-bold uppercase tracking-[0.22em] text-yellow-400">Shop your way</p>
           <div className="mt-5 grid gap-10 lg:grid-cols-[1fr_auto] lg:items-end">
             <div>
@@ -150,8 +170,8 @@ function Home() {
           <div className="pointer-events-none absolute -right-8 -top-24 h-[24rem] w-[24rem] rounded-full border-[1px] border-black/10" />
           <div className="relative max-w-3xl">
             <span className="inline-flex items-center gap-2 rounded-full bg-black/10 px-4 py-2 text-xs font-bold uppercase tracking-[0.2em]"><BadgePercent size={15} /> A little extra value</span>
-            <h2 className="mt-7 text-5xl font-black tracking-[-0.05em] sm:text-7xl">Everyday<br />market picks.</h2>
-            <p className="mt-6 max-w-xl text-lg leading-8 text-black/70">Fresh tomatoes, onions, and potatoes for the meals you make every day.</p>
+            <h2 className="mt-7 text-5xl font-black tracking-[-0.05em] sm:text-7xl">Premium<br />market picks.</h2>
+            <p className="mt-6 max-w-xl text-lg leading-8 text-black/70">Explore our premium rice, Kashmiri saffron, and dry fruits gift box.</p>
           </div>
 
           <div className="relative mt-10 grid gap-4 sm:grid-cols-3">
@@ -226,6 +246,8 @@ function Home() {
         </div>
       </section>
     </main>
+    <Footer />
+    </>
   );
 }
 

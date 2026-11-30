@@ -1,42 +1,42 @@
 
-import { createSlice } from "@reduxjs/toolkit";
+// import { createSlice } from "@reduxjs/toolkit";
 
-const wishlistSlice = createSlice({
-  name: "wishlist",
+// const wishlistSlice = createSlice({
+//   name: "wishlist",
 
-  initialState: {
-    items: [],
-  },
+//   initialState: {
+//     items: [],
+//   },
 
-  reducers: {
-    addToWishlist: (state, action) => {
-      const product = action.payload;
+//   reducers: {
+//     addToWishlist: (state, action) => {
+//       const product = action.payload;
 
-      const exists = state.items.find(
-        (item) => item.id === product.id
-      );
+//       const exists = state.items.find(
+//         (item) => item.id === product.id
+//       );
 
-      if (!exists) {
-        state.items.push(product);
-      }
-    },
+//       if (!exists) {
+//         state.items.push(product);
+//       }
+//     },
 
-    removeFromWishlist: (state, action) => {
-      state.items = state.items.filter(
-        (item) => item.id !== action.payload
-      );
-    },
+//     removeFromWishlist: (state, action) => {
+//       state.items = state.items.filter(
+//         (item) => item.id !== action.payload
+//       );
+//     },
 
-    clearWishlist: (state) => {
-      state.items = [];
-    },
-  },
-});
+//     clearWishlist: (state) => {
+//       state.items = [];
+//     },
+//   },
+// });
 
-export const {
-  addToWishlist,
-  removeFromWishlist,
-  clearWishlist,
-} = wishlistSlice.actions;
+// export const {
+//   addToWishlist,
+//   removeFromWishlist,
+//   clearWishlist,
+// } = wishlistSlice.actions;
 
-export default wishlistSlice.reducer;
+// export default wishlistSlice.reducer;

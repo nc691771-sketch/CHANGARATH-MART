@@ -39,7 +39,7 @@ function Login() {
   };
 
   return (
-    <div className="min-h-screen bg-[#090909] flex items-center justify-center px-4">
+    <div className="min-h-screen bg-[#0B0F0D] flex items-center justify-center px-4">
       <div className="w-full max-w-md bg-[#151515] p-8 rounded-2xl border border-white/10">
         <div className="text-center mb-8">
           <h1 className="text-3xl font-extrabold text-white">

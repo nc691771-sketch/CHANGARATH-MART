@@ -1,4 +1,3 @@
-
 import {
   ShoppingCart,
   UserRound,
@@ -7,18 +6,25 @@ import {
   ChevronDown,
 } from "lucide-react";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { logoutUser } from "../../redux/slices/authSlice";
-import { clearCart } from "../../redux/slices/cartSlice";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 
 import logo from "../../assets/logos/logo.png";
 
 function Navbar() {
   const dispatch = useDispatch();
   const location = useLocation();
+  const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(() => window.scrollY > 12);
+
+  useEffect(() => {
+    const updateScrollState = () => setIsScrolled(window.scrollY > 12);
+    window.addEventListener("scroll", updateScrollState, { passive: true });
+    return () => window.removeEventListener("scroll", updateScrollState);
+  }, []);
 
   const { isLoggedIn } = useSelector(
     (state) => state.auth
@@ -35,38 +41,47 @@ function Navbar() {
 
   const handleLogout = () => {
     dispatch(logoutUser());
-    dispatch(clearCart());
   };
 
   const scrollToSection = (sectionId) => {
     if (location.pathname === "/") {
-      document.getElementById(sectionId)?.scrollIntoView({
-        behavior: "smooth",
-      });
-    } else {
-      window.location.href = `/#${sectionId}`;
+      const section = document.getElementById(sectionId);
+      if (section) {
+        window.scrollTo({
+          top: Math.max(0, section.offsetTop - 88),
+          behavior: "smooth",
+        });
+      }
+      window.history.replaceState(null, "", `/#${sectionId}`);
+      return;
     }
+
+    navigate(`/#${sectionId}`);
   };
 
   return (
-    <nav className="sticky top-0 z-50 w-full border-b border-yellow-400/10 bg-[#090b09]/95 text-white shadow-xl shadow-black/20 backdrop-blur-xl">
+    <nav className={`fixed inset-x-0 top-0 z-[100] w-full text-white transition-all duration-300 ${
+      isScrolled || location.pathname !== "/"
+        ? "border-b border-yellow-400/10 bg-[#090b09]/95 shadow-xl shadow-black/20 backdrop-blur-xl"
+        : "border-b border-transparent bg-transparent shadow-none backdrop-blur-0"
+    }`}>
 
-      <div className="mx-auto flex min-h-[78px] w-full max-w-[1600px] items-center justify-between gap-3 px-4 sm:min-h-[88px] sm:px-6 lg:px-10">
+      <div className="mx-auto flex min-h-[72px] w-full max-w-[1600px] items-center justify-between gap-2 px-3 sm:min-h-[88px] sm:gap-3 sm:px-6 lg:px-10">
 
         {/* LOGO */}
         <Link
           to="/"
-          className="group flex shrink-0 items-center gap-3"
+          className="group flex shrink-0 items-center gap-2 sm:gap-3"
         >
-          <div className="relative flex h-11 w-11 items-center justify-center rounded-xl bg-white/5 ring-1 ring-white/10 transition duration-300 group-hover:ring-yellow-400/50 sm:h-14 sm:w-14">
+          <div className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-white/5 ring-1 ring-white/10 transition duration-300 group-hover:ring-yellow-400/50 sm:h-14 sm:w-14">
             <img
               src={logo}
               alt="CHANGARATH MART"
-              className="h-10 w-10 object-contain sm:h-12 sm:w-12"
+              className="h-8 w-8 object-contain sm:h-12 sm:w-12"
             />
           </div>
 
-          <h1 className="hidden whitespace-nowrap text-lg font-black tracking-wide sm:block lg:text-xl">
+          <h1 className="whitespace-nowrap text-sm font-black tracking-wide sm:text-lg lg:text-xl">
             CHANGARATH
             <span className="text-yellow-400"> MART</span>
           </h1>
@@ -128,12 +143,12 @@ function Navbar() {
         </div>
 
         {/* RIGHT ACTIONS */}
-        <div className="flex shrink-0 items-center gap-2 sm:gap-4">
+        <div className="flex shrink-0 items-center gap-1 sm:gap-4">
 
           {/* MOBILE MENU BUTTON */}
           <button
             type="button"
-            className="rounded-xl border border-white/10 p-2.5 text-white transition hover:border-yellow-400/40 hover:text-yellow-400 xl:hidden"
+            className="rounded-xl border border-white/10 p-2 text-white transition hover:border-yellow-400/40 hover:text-yellow-400 sm:p-2.5 xl:hidden"
             aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
             aria-expanded={menuOpen}
             onClick={() => setMenuOpen((open) => !open)}
@@ -144,7 +159,7 @@ function Navbar() {
           {/* CART */}
           <Link
             to="/cart"
-            className="group relative flex items-center gap-2 rounded-full px-2 py-2.5 text-white/80 transition hover:text-yellow-400 sm:px-3"
+            className="group relative flex items-center gap-2 rounded-full px-1.5 py-2 text-white/80 transition hover:text-yellow-400 sm:px-3 sm:py-2.5"
           >
             <ShoppingCart
               size={21}

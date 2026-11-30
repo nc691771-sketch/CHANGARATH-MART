@@ -52,7 +52,7 @@ const contactMethods = [
 
 function Contact() {
   return (
-    <main className="min-h-screen bg-[#090b09] text-white">
+    <main className="min-h-screen bg-[#0B0F0D] text-white">
       <section className="relative overflow-hidden border-b border-white/[0.08]">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_85%_20%,rgba(250,204,21,0.12),transparent_40%)]" />
         <div className="relative mx-auto w-full max-w-[1320px] px-5 py-20 sm:px-8 sm:py-28 lg:px-12 lg:py-32">
@@ -78,8 +78,8 @@ function Contact() {
             const value = contactDetails[key];
             const isWhatsApp = key === "whatsapp";
             const cardStyle = isWhatsApp
-              ? "rounded-3xl border border-emerald-400/20 bg-[linear-gradient(145deg,rgba(16,48,34,0.85),#141714_75%)] p-6 shadow-[0_20px_60px_rgba(16,185,129,0.07)] transition hover:border-emerald-300/50 sm:p-8"
-              : "rounded-3xl border border-white/[0.08] bg-[#141714] p-6 transition hover:border-yellow-400/40 sm:p-8";
+              ? "rounded-3xl border border-emerald-400/20 bg-[linear-gradient(145deg,rgba(16,48,34,0.85),#141714_75%)] p-6 text-white shadow-[0_20px_60px_rgba(16,185,129,0.07)] transition hover:border-emerald-300/50 sm:p-8"
+              : "rounded-3xl border border-white/[0.08] bg-[#141714] p-6 text-white transition hover:border-yellow-400/40 sm:p-8";
             const content = (
               <>
                 <span className={`flex h-12 w-12 items-center justify-center rounded-2xl ${isWhatsApp ? "bg-emerald-400/15 text-emerald-300" : "bg-yellow-400/10 text-yellow-400"}`}>
@@ -106,7 +106,7 @@ function Contact() {
           })}
         </div>
 
-        <p className="mt-8 rounded-2xl border border-yellow-400/15 bg-yellow-400/[0.04] px-5 py-4 text-sm leading-6 text-white/55">
+        <p className="mt-8 rounded-2xl border border-[#00ffff] bg-white/10 px-5 py-4 text-sm leading-6 text-[#ffff00]">
           Email, store address, and opening hours will be added once you provide those details. Phone and WhatsApp are ready to use.
         </p>
       </section>

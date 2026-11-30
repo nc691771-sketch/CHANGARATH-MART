@@ -65,8 +65,8 @@ function Orders() {
   // Loading screen
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-gray-100">
-        <p className="text-lg font-semibold text-gray-600">
+      <div className="flex min-h-screen items-center justify-center bg-[#0B0F0D]">
+        <p className="text-lg font-semibold text-white/80">
           Loading your orders...
         </p>
       </div>
@@ -76,7 +76,7 @@ function Orders() {
   // Error screen
   if (error) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-gray-100 px-4">
+      <div className="flex min-h-screen items-center justify-center bg-[#0B0F0D] px-4">
         <div className="text-center">
           <p className="text-lg font-semibold text-red-600">
             {error}
@@ -95,16 +95,16 @@ function Orders() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-100 px-4 py-10 sm:px-8 lg:px-12">
+    <div className="min-h-screen bg-[#0B0F0D] px-4 py-10 sm:px-8 lg:px-12">
 
       {/* PAGE HEADER */}
       <div className="mb-10">
-        <h1 className="flex items-center gap-3 text-3xl font-bold text-gray-900">
+        <h1 className="flex items-center gap-3 text-3xl font-bold text-white">
           <Package size={32} />
           My Orders
         </h1>
 
-        <p className="mt-2 text-gray-500">
+        <p className="mt-2 text-white/70">
           Track and manage your purchases at CHANGARATH MART.
         </p>
       </div>
