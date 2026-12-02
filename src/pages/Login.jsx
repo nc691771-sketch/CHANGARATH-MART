@@ -4,6 +4,7 @@ import { useState } from "react";
 import { UserRound, Lock, LogIn } from "lucide-react";
 import axios from "axios";
 import { Link, useNavigate } from "react-router-dom";
+import { toast } from "react-toastify";
 
 function Login() {
   const [email, setEmail] = useState("");
@@ -26,15 +27,14 @@ function Login() {
 
       if (user) {
         dispatch(loginUser(user));
-        alert("Login successful!");
+        toast.success("Login successful!");
         navigate("/");
-        window.location.reload();
       } else {
-        alert("Invalid email or password!");
+        toast.error("Invalid email or password!");
       }
     } catch (error) {
       console.log(error);
-      alert("Login failed! Make sure the server is running on port 3000.");
+      toast.error("Login failed. Make sure the server is running on port 3000.");
     }
   };
 

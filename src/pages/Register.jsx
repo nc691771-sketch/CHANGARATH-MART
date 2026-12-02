@@ -2,6 +2,7 @@ import { useState } from "react";
 import { UserRound, Mail, Lock, UserPlus } from "lucide-react";
 import axios from "axios";
 import { Link, useNavigate } from "react-router-dom";
+import { toast } from "react-toastify";
 
 function Register() {
   const [name, setName] = useState("");
@@ -28,7 +29,7 @@ function Register() {
       );
 
       if (emailExists) {
-        alert("An account with this email already exists. Please login instead.");
+        toast.error("An account with this email already exists. Please login instead.");
         return;
       }
 
@@ -38,14 +39,14 @@ function Register() {
         password,
       });
 
-      alert("Account created successfully!");
+      toast.success("Account created successfully!");
       setName("");
       setEmail("");
       setPassword("");
       navigate("/login");
     } catch (error) {
       console.log("Registration failed:", error);
-      alert("Cannot register. Make sure the server is running on port 3000.");
+      toast.error("Cannot register. Make sure the server is running on port 3000.");
     } finally {
       setIsSubmitting(false);
     }

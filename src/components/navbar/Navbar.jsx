@@ -12,6 +12,7 @@ import { logoutUser } from "../../redux/slices/authSlice";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 
 import logo from "../../assets/logos/logo.png";
+import { toast } from "react-toastify";
 
 function Navbar() {
   const dispatch = useDispatch();
@@ -19,12 +20,60 @@ function Navbar() {
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(() => window.scrollY > 12);
+  const [activeSection, setActiveSection] = useState("");
 
   useEffect(() => {
     const updateScrollState = () => setIsScrolled(window.scrollY > 12);
     window.addEventListener("scroll", updateScrollState, { passive: true });
     return () => window.removeEventListener("scroll", updateScrollState);
   }, []);
+
+  useEffect(() => {
+    setMenuOpen(false);
+    if (location.pathname !== "/") return;
+
+    if (!location.hash) {
+      window.scrollTo({ top: 0, behavior: "auto" });
+      return;
+    }
+
+    const frame = window.requestAnimationFrame(() => {
+      document
+        .getElementById(location.hash.slice(1))
+        ?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+
+    return () => window.cancelAnimationFrame(frame);
+  }, [location.pathname, location.hash]);
+
+  useEffect(() => {
+    if (location.pathname !== "/") {
+      setActiveSection("");
+      return undefined;
+    }
+
+    const updateActiveSection = () => {
+      const sections = ["offers", "about", "gallery"];
+      let current = "home";
+
+      for (const sectionId of sections) {
+        const section = document.getElementById(sectionId);
+        if (section && section.getBoundingClientRect().top <= 120) {
+          current = sectionId;
+        }
+      }
+
+      setActiveSection(current);
+    };
+
+    updateActiveSection();
+    window.addEventListener("scroll", updateActiveSection, { passive: true });
+    window.addEventListener("resize", updateActiveSection);
+    return () => {
+      window.removeEventListener("scroll", updateActiveSection);
+      window.removeEventListener("resize", updateActiveSection);
+    };
+  }, [location.pathname]);
 
   const { isLoggedIn } = useSelector(
     (state) => state.auth
@@ -41,23 +90,36 @@ function Navbar() {
 
   const handleLogout = () => {
     dispatch(logoutUser());
+    toast.success("You have been logged out.");
   };
 
   const scrollToSection = (sectionId) => {
-    if (location.pathname === "/") {
-      const section = document.getElementById(sectionId);
-      if (section) {
-        window.scrollTo({
-          top: Math.max(0, section.offsetTop - 88),
-          behavior: "smooth",
-        });
-      }
-      window.history.replaceState(null, "", `/#${sectionId}`);
-      return;
-    }
-
+    setMenuOpen(false);
     navigate(`/#${sectionId}`);
   };
+
+  const handleHomeClick = () => {
+    if (location.pathname === "/" && !location.hash) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  };
+
+  const isSectionActive = (sectionId) =>
+    location.pathname === "/" && activeSection === sectionId;
+
+  const sectionLinkClass = (sectionId) =>
+    `rounded-full px-4 py-3 transition duration-300 ${
+      isSectionActive(sectionId)
+        ? "bg-yellow-400 text-black shadow-lg shadow-yellow-400/10"
+        : "text-white/70 hover:bg-white/5 hover:text-yellow-400"
+    }`;
+
+  const contactLinkClass =
+    `rounded-full px-4 py-3 transition duration-300 ${
+      location.pathname === "/contact"
+        ? "bg-yellow-400 text-black shadow-lg shadow-yellow-400/10"
+        : "text-white/70 hover:bg-white/5 hover:text-yellow-400"
+    }`;
 
   return (
     <nav className={`fixed inset-x-0 top-0 z-[100] w-full text-white transition-all duration-300 ${
@@ -71,7 +133,8 @@ function Navbar() {
         {/* LOGO */}
         <Link
           to="/"
-          className="group flex shrink-0 items-center gap-2 sm:gap-3"
+          onClick={handleHomeClick}
+          className="group flex shrink-0 items-center gap-2 text-white sm:gap-3"
         >
           <div className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-white/5 ring-1 ring-white/10 transition duration-300 group-hover:ring-yellow-400/50 sm:h-14 sm:w-14">
             <img
@@ -81,7 +144,7 @@ function Navbar() {
             />
           </div>
 
-          <h1 className="whitespace-nowrap text-sm font-black tracking-wide sm:text-lg lg:text-xl">
+          <h1 className="whitespace-nowrap text-sm font-black tracking-wide text-white sm:text-lg lg:text-xl">
             CHANGARATH
             <span className="text-yellow-400"> MART</span>
           </h1>
@@ -92,8 +155,9 @@ function Navbar() {
 
           <Link
             to="/"
+            onClick={handleHomeClick}
             className={`rounded-full px-5 py-3 transition duration-300 ${
-              location.pathname === "/"
+              location.pathname === "/" && activeSection === "home"
                 ? "bg-yellow-400 text-black shadow-lg shadow-yellow-400/10"
                 : "text-white/70 hover:bg-white/5 hover:text-yellow-400"
             }`}
@@ -114,28 +178,28 @@ function Navbar() {
 
           <button
             onClick={() => scrollToSection("offers")}
-            className="rounded-full px-4 py-3 text-white/70 transition duration-300 hover:bg-white/5 hover:text-yellow-400"
+            className={sectionLinkClass("offers")}
           >
             Offers
           </button>
 
           <button
             onClick={() => scrollToSection("about")}
-            className="rounded-full px-4 py-3 text-white/70 transition duration-300 hover:bg-white/5 hover:text-yellow-400"
+            className={sectionLinkClass("about")}
           >
             About
           </button>
 
           <button
             onClick={() => scrollToSection("gallery")}
-            className="rounded-full px-4 py-3 text-white/70 transition duration-300 hover:bg-white/5 hover:text-yellow-400"
+            className={sectionLinkClass("gallery")}
           >
             Gallery
           </button>
 
           <Link
             to="/contact"
-            className="rounded-full px-4 py-3 text-white/70 transition duration-300 hover:bg-white/5 hover:text-yellow-400"
+            className={contactLinkClass}
           >
             Contact
           </Link>
@@ -210,7 +274,7 @@ function Navbar() {
           <div className="mx-auto flex max-w-[1600px] flex-col gap-2 text-sm font-semibold">
 
             <Link
-              onClick={() => setMenuOpen(false)}
+              onClick={handleHomeClick}
               to="/"
               className="rounded-xl px-4 py-3 text-white/80 transition hover:bg-yellow-400/10 hover:text-yellow-400"
             >
@@ -236,7 +300,11 @@ function Navbar() {
                   setMenuOpen(false);
                   scrollToSection(id);
                 }}
-                className="flex items-center justify-between rounded-xl px-4 py-3 text-left text-white/80 transition hover:bg-yellow-400/10 hover:text-yellow-400"
+                className={`flex items-center justify-between rounded-xl px-4 py-3 text-left transition ${
+                  isSectionActive(id)
+                    ? "bg-yellow-400 text-black"
+                    : "text-white/80 hover:bg-yellow-400/10 hover:text-yellow-400"
+                }`}
               >
                 {label}
                 <ChevronDown size={15} className="-rotate-90" />
@@ -246,7 +314,11 @@ function Navbar() {
             <Link
               onClick={() => setMenuOpen(false)}
               to="/contact"
-              className="flex items-center justify-between rounded-xl px-4 py-3 text-white/80 transition hover:bg-yellow-400/10 hover:text-yellow-400"
+              className={`flex items-center justify-between rounded-xl px-4 py-3 transition ${
+                location.pathname === "/contact"
+                  ? "bg-yellow-400 text-black"
+                  : "text-white/80 hover:bg-yellow-400/10 hover:text-yellow-400"
+              }`}
             >
               Contact
             </Link>

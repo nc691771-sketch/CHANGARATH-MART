@@ -304,19 +304,25 @@
       "email": "nc691771@gmail.com",
       "password": "654321",
       "id": "Eh1-eW7iXXQ"
+    },
+    {
+      "name": "muhammad naheem f",
+      "email": "naeem@123",
+      "password": "123456",
+      "id": "Y4OI_47Hsyg"
     }
   ],
   "orders": [
     {
       "customer": {
-        "name": "muhammad naheem c",
-        "email": "nc691771@gmail.com",
+        "name": "muhammad naheem f",
+        "email": "naeem@123",
         "phone": "1234567890",
-        "address": "dfghjk",
-        "city": "1234567890",
+        "address": "sdfghjk",
+        "city": "sdfgh",
         "pincode": "654321"
       },
-      "userId": "Eh1-eW7iXXQ",
+      "userId": "Y4OI_47Hsyg",
       "items": [
         {
           "id": "2",
@@ -329,8 +335,8 @@
       "totalPrice": 50,
       "paymentMethod": "Cash on Delivery",
       "status": "Pending",
-      "orderDate": "2026-11-30T15:04:37.674Z",
-      "id": "1QC-3IGIBYo"
+      "orderDate": "2026-12-01T14:15:55.737Z",
+      "id": "NTWftLkTSL8"
     }
   ],
   "$schema": "./node_modules/json-server/schema.json"

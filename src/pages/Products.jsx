@@ -2,15 +2,15 @@ import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
+import { toast } from "react-toastify";
 
 import {
   ShoppingCart,
   Search,
   RefreshCw,
-  Zap,
 } from "lucide-react";
 
-import { addToCart, clearCart } from "../redux/slices/cartSlice";
+import { addToCart } from "../redux/slices/cartSlice";
 
 import {
   setProducts,
@@ -26,6 +26,7 @@ function Products() {
   const { items, loading, error } = useSelector(
     (state) => state.products
   );
+  const cartItems = useSelector((state) => state.cart.items);
 
   // Search, category and sorting states
   const [search, setSearch] = useState("");
@@ -279,7 +280,12 @@ function Products() {
         <>
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
 
-            {currentProducts.map((product) => (
+            {currentProducts.map((product) => {
+              const alreadyInCart = cartItems.some(
+                (item) => String(item.id) === String(product.id)
+              );
+
+              return (
 
               <div
                 key={product.id}
@@ -326,34 +332,30 @@ function Products() {
                   </div>
 
                   {/* PRODUCT ACTIONS */}
-                  <div className="mt-5 grid grid-cols-2 gap-3">
-                    <button
-                      onClick={() => dispatch(addToCart(product))}
-                      disabled={Number(product.stock) <= 0}
-                      className="flex items-center justify-center gap-2 rounded-xl bg-yellow-400 py-3 font-semibold text-black transition hover:bg-yellow-300 disabled:cursor-not-allowed disabled:bg-gray-400"
-                    >
-                      <ShoppingCart size={19} />
-                      <span>Add to Cart</span>
-                    </button>
-
+                  <div className="mt-5">
                     <button
                       onClick={() => {
-                        dispatch(clearCart());
+                        if (alreadyInCart) {
+                          navigate("/cart");
+                          return;
+                        }
+
                         dispatch(addToCart(product));
-                        navigate("/checkout");
+                        toast.success(`${product.name} added to cart.`);
                       }}
-                      disabled={Number(product.stock) <= 0}
-                      className="flex items-center justify-center gap-2 rounded-xl bg-yellow-400 py-3 font-semibold text-black transition hover:bg-yellow-300 disabled:cursor-not-allowed disabled:bg-gray-400"
+                      disabled={!alreadyInCart && Number(product.stock) <= 0}
+                      className="flex w-full items-center justify-center gap-2 rounded-xl bg-yellow-400 py-3 font-semibold text-black transition hover:bg-yellow-300 disabled:cursor-not-allowed disabled:bg-gray-400"
                     >
-                      <Zap size={19} />
-                      Buy Now
+                      <ShoppingCart size={19} />
+                      <span>{alreadyInCart ? "Buy Now" : "Add to Cart"}</span>
                     </button>
                   </div>
 
                 </div>
               </div>
 
-            ))}
+              );
+            })}
 
           </div>
 

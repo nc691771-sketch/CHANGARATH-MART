@@ -1,6 +1,7 @@
 
 import { useDispatch, useSelector } from "react-redux";
 import { Link } from "react-router-dom";
+import { toast } from "react-toastify";
 
 import {
   ShoppingCart,
@@ -50,12 +51,15 @@ function Cart() {
 
   // Remove product
   const handleRemove = (id) => {
+    const item = cartItems.find((cartItem) => cartItem.id === id);
     dispatch(removeFromCart(id));
+    if (item) toast.success(`${item.name} removed from cart.`);
   };
 
   // Clear cart
   const handleClearCart = () => {
     dispatch(clearCart());
+    toast.success("Cart cleared.");
   };
 
   return (

@@ -1,15 +1,17 @@
 import { useEffect, useState } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import axios from "axios";
-import { ShoppingCart, ArrowLeft, Zap } from "lucide-react";
+import { toast } from "react-toastify";
+import { ShoppingCart, ArrowLeft } from "lucide-react";
 
-import { addToCart, clearCart } from "../redux/slices/cartSlice";
+import { addToCart } from "../redux/slices/cartSlice";
 
 function ProductDetails() {
   const { id } = useParams();
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const cartItems = useSelector((state) => state.cart.items);
 
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -63,6 +65,10 @@ function ProductDetails() {
       </div>
     );
   }
+
+  const alreadyInCart = cartItems.some(
+    (item) => String(item.id) === String(product.id)
+  );
 
   return (
     <div className="min-h-screen bg-[#0B0F0D] px-4 py-12 sm:px-8 lg:px-16">
@@ -122,30 +128,23 @@ function ProductDetails() {
           </div>
 
           {/* BUTTONS */}
-          <div className="mt-8 flex flex-col gap-4 sm:flex-row">
-
-            <button
-              onClick={() => dispatch(addToCart(product))}
-              disabled={product.stock <= 0}
-              className="flex items-center justify-center gap-2 rounded-xl bg-yellow-400 px-6 py-4 font-semibold text-black transition hover:bg-red-700 disabled:cursor-not-allowed disabled:bg-gray-400"
-            >
-              <ShoppingCart size={30} />
-              Add to Cart
-            </button>
-
+          <div className="mt-8">
             <button
               onClick={() => {
-                dispatch(clearCart());
-                dispatch(addToCart(product));
-                navigate("/checkout");
-              }}
-              disabled={product.stock <= 0}
-              className="flex items-center justify-center gap-2 rounded-xl bg-yellow-400 px-6 py-4 font-semibold text-black transition hover:bg-red-700 disabled:cursor-not-allowed disabled:bg-gray-400"
-            >
-              <Zap size={24} />
-              Buy Now
-            </button>
+                if (alreadyInCart) {
+                  navigate("/cart");
+                  return;
+                }
 
+                dispatch(addToCart(product));
+                toast.success(`${product.name} added to cart.`);
+              }}
+              disabled={!alreadyInCart && Number(product.stock) <= 0}
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-yellow-400 px-6 py-4 font-semibold text-black transition hover:bg-yellow-300 disabled:cursor-not-allowed disabled:bg-gray-400 sm:w-fit"
+            >
+              <ShoppingCart size={24} />
+              {alreadyInCart ? "Buy Now" : "Add to Cart"}
+            </button>
           </div>
 
         </div>

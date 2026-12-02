@@ -2,12 +2,14 @@
 import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import axios from "axios";
+import { toast } from "react-toastify";
 
 import {
   Package,
   CalendarDays,
   ShoppingBag,
   RefreshCw,
+  XCircle,
 } from "lucide-react";
 
 function Orders() {
@@ -16,6 +18,22 @@ function Orders() {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [cancellingOrderId, setCancellingOrderId] = useState(null);
+
+  const cancelOrder = async (order) => {
+    setCancellingOrderId(order.id);
+    try {
+      await axios.delete(`http://localhost:3000/orders/${order.id}`);
+      setOrders((currentOrders) =>
+        currentOrders.filter((currentOrder) => currentOrder.id !== order.id)
+      );
+      toast.success(`Order #${order.id} has been cancelled.`);
+    } catch {
+      toast.error("Unable to cancel this order. Please try again.");
+    } finally {
+      setCancellingOrderId(null);
+    }
+  };
 
   // Fetch customer orders
   useEffect(() => {
@@ -184,7 +202,13 @@ function Orders() {
                     Order Status
                   </p>
 
-                  <span className="mt-1 inline-block rounded-full bg-yellow-100 px-3 py-1 text-sm font-semibold text-yellow-700">
+                  <span className={`mt-1 inline-block rounded-full px-3 py-1 text-sm font-semibold ${
+                    order.status?.toLowerCase() === "cancelled"
+                      ? "bg-red-100 text-red-700"
+                      : order.status?.toLowerCase() === "delivered"
+                        ? "bg-green-100 text-green-700"
+                        : "bg-yellow-100 text-yellow-700"
+                  }`}>
                     {order.status || "Pending"}
                   </span>
                 </div>
@@ -198,6 +222,18 @@ function Orders() {
                     ₹{order.totalPrice}
                   </p>
                 </div>
+
+                {(!order.status || order.status.toLowerCase() === "pending") && (
+                  <button
+                    type="button"
+                    onClick={() => cancelOrder(order)}
+                    disabled={cancellingOrderId === order.id}
+                    className="inline-flex items-center justify-center gap-2 rounded-lg border border-red-200 px-4 py-2 font-semibold text-red-700 transition hover:bg-red-50 disabled:cursor-wait disabled:opacity-60"
+                  >
+                    <XCircle size={18} />
+                    {cancellingOrderId === order.id ? "Cancelling…" : "Cancel Order"}
+                  </button>
+                )}
 
               </div>
 

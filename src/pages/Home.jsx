@@ -15,10 +15,11 @@ import {
   ShoppingCart,
   Truck,
 } from "lucide-react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { addToCart } from "../redux/slices/cartSlice";
 import { setProducts } from "../redux/slices/productSlice";
 import { getProducts } from "../services/productService";
+import { toast } from "react-toastify";
 
 const benefits = [
   { icon: Truck, title: "Fast delivery", subtitle: "Everyday essentials, brought to you" },
@@ -31,8 +32,9 @@ const galleryImages = [shop1, shop2, shop3, shop4];
 
 function Home() {
   const dispatch = useDispatch();
-  const location = useLocation();
+  const navigate = useNavigate();
   const products = useSelector((state) => state.products.items);
+  const cartItems = useSelector((state) => state.cart.items);
   const offerItems = ["31", "32", "33"]
     .map((id) => products.find((product) => String(product.id) === id))
     .filter(Boolean);
@@ -45,29 +47,14 @@ function Home() {
       .then((items) => {
         if (isCurrent) dispatch(setProducts(items));
       })
-      .catch(() => {});
+      .catch(() => {
+        if (isCurrent) toast.error("Unable to load featured products.");
+      });
 
     return () => {
       isCurrent = false;
     };
   }, [dispatch, products.length]);
-
-  useEffect(() => {
-    if (!location.hash) return;
-
-    const sectionId = location.hash.slice(1);
-    const frame = window.requestAnimationFrame(() => {
-      const section = document.getElementById(sectionId);
-      if (section) {
-        window.scrollTo({
-          top: Math.max(0, section.offsetTop - 88),
-          behavior: "smooth",
-        });
-      }
-    });
-
-    return () => window.cancelAnimationFrame(frame);
-  }, [location.hash]);
 
   return (
     <>
@@ -175,7 +162,12 @@ function Home() {
           </div>
 
           <div className="relative mt-10 grid gap-4 sm:grid-cols-3">
-            {offerItems.map((product) => (
+            {offerItems.map((product) => {
+              const alreadyInCart = cartItems.some(
+                (item) => String(item.id) === String(product.id)
+              );
+
+              return (
               <article key={product.id} className="overflow-hidden rounded-2xl border border-black/10 bg-[#fffaf0] shadow-sm">
                 <Link to={`/products/${product.id}`} className="flex h-40 items-center justify-center bg-[#f4eddf] p-4">
                   <img src={product.image} alt={product.name} loading="lazy" className="h-full w-full object-contain" />
@@ -185,12 +177,27 @@ function Home() {
                     <Link to={`/products/${product.id}`} className="font-semibold text-[#22251f] hover:underline">{product.name}</Link>
                     <p className="mt-1 text-sm font-bold text-[#4b5d38]">₹{product.price}</p>
                   </div>
-                  <button onClick={() => dispatch(addToCart(product))} disabled={Number(product.stock) <= 0} aria-label={`Add ${product.name} to cart`} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#101310] text-white transition hover:bg-[#344d31] disabled:cursor-not-allowed disabled:bg-gray-500">
+                  <button
+                    onClick={() => {
+                      if (alreadyInCart) {
+                        navigate("/cart");
+                        return;
+                      }
+
+                      dispatch(addToCart(product));
+                      toast.success(`${product.name} added to cart.`);
+                    }}
+                    disabled={!alreadyInCart && Number(product.stock) <= 0}
+                    aria-label={`${alreadyInCart ? "Buy now" : "Add to cart"}: ${product.name}`}
+                    className="flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-[#101310] px-4 text-sm font-semibold text-white transition hover:bg-[#344d31] disabled:cursor-not-allowed disabled:bg-gray-500"
+                  >
                     <ShoppingCart size={18} />
+                    <span>{alreadyInCart ? "Buy Now" : "Add to Cart"}</span>
                   </button>
                 </div>
               </article>
-            ))}
+              );
+            })}
           </div>
           <div className="relative mt-8 flex justify-end">
             <Link to="/products" className="inline-flex items-center gap-3 rounded-full bg-[#101310] px-7 py-4 font-bold text-white transition hover:bg-black">

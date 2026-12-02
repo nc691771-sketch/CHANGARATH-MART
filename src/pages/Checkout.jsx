@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate, Link } from "react-router-dom";
 import axios from "axios";
+import { toast } from "react-toastify";
 import { ShoppingBag, ArrowLeft, MapPin } from "lucide-react";
 
 import { clearCart } from "../redux/slices/cartSlice";
@@ -30,7 +31,6 @@ function Checkout() {
   const [paymentMethod, setPaymentMethod] = useState("Cash on Delivery");
 
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
 
   // Calculate total
   const totalPrice = cartItems.reduce(
@@ -43,13 +43,12 @@ function Checkout() {
     e.preventDefault();
 
     if (cartItems.length === 0) {
-      setError("Your cart is empty.");
+      toast.error("Your cart is empty.");
       return;
     }
 
     try {
       setLoading(true);
-      setError("");
 
       const orderData = {
         customer: {
@@ -84,12 +83,13 @@ function Checkout() {
 
       // Clear cart after successful order
       dispatch(clearCart());
+      toast.success("Your order has been placed successfully.");
 
       // Go to Orders page
       navigate("/orders");
 
-    } catch (error) {
-      setError("Unable to place your order. Please try again.");
+    } catch {
+      toast.error("Unable to place your order. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -340,13 +340,6 @@ function Checkout() {
             </div>
 
           </div>
-
-          {/* ERROR MESSAGE */}
-          {error && (
-            <p className="mt-5 rounded-lg bg-red-50 p-3 text-sm text-red-600">
-              {error}
-            </p>
-          )}
 
           {/* PLACE ORDER */}
           <button
